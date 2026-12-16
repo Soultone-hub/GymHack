@@ -47,6 +47,7 @@ export default function App() {
   // ── Sync state → hash whenever view changes ─────────────────────────────────
   const navigate = useCallback((view: ViewMode, exerciseId?: string) => {
     setCurrentView(view);
+    window.scrollTo(0, 0);
     const hash = view === 'detail' && exerciseId ? `detail/${exerciseId}` : view;
     window.history.replaceState(null, '', `#${hash}`);
   }, []);
@@ -125,7 +126,7 @@ export default function App() {
   // ── Auth guard ───────────────────────────────────────────────────────────────
   if (gym.isAuthLoading) {
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center">
+      <div className="min-h-dvh flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
           <div className="w-12 h-12 rounded-2xl bg-black border-2 border-black nb-shadow flex items-center justify-center">
             <div className="w-5 h-5 border-3 border-white border-t-transparent rounded-full animate-spin" />
@@ -177,11 +178,12 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-white text-black flex flex-col justify-between">
+    <div className={`min-h-dvh flex flex-col ${activeRunningFolder ? 'has-session' : ''}`}>
       {/* Global Header */}
       {currentView !== 'active-workout' && (
         <Header
           onSearchClick={() => setIsSearchOpen(true)}
+          onSignOut={gym.signOut}
         />
       )}
 
@@ -314,7 +316,6 @@ export default function App() {
           workoutsCount={gym.folders.length}
           hasActiveSession={!!activeRunningFolder}
           onLaunchActiveSession={() => navigate('active-workout')}
-          onSignOut={gym.signOut}
         />
       )}
     </div>

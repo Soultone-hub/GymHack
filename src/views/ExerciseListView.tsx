@@ -40,24 +40,12 @@ export const ExerciseListView: React.FC<ExerciseListViewProps> = ({
   const activeCategoryObj = CATEGORIES.find((c) => c.id === selectedCategory);
 
   return (
-    <div className="pb-28 pt-4 px-4 max-w-lg mx-auto animate-fade-in">
-
-      {/* Title + Filters row — no back button */}
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="font-display text-xl text-black tracking-wide">
-          {activeCategoryObj ? activeCategoryObj.name_fr : 'Tous les Exercices'}
-        </h2>
-
-        <button
-          onClick={onOpenEquipmentSheet}
-          className={`flex items-center gap-1.5 px-3 py-2 rounded-xl font-body font-bold text-xs border-2 border-black nb-shadow-sm nb-press transition-colors ${
-            selectedEquipment.length > 0
-              ? 'bg-black text-white'
-              : 'bg-white text-black hover:bg-zinc-100'
-          }`}
-        >
-          <SlidersHorizontal className="w-3.5 h-3.5" />
-          <span>Filtres{selectedEquipment.length > 0 ? ` (${selectedEquipment.length})` : ''}</span>
+    <div className="page-width page">
+      <div className="page-heading">
+        <h1 className="page-title">{activeCategoryObj?.name_fr ?? 'Exercices'}</h1>
+        <button onClick={onOpenEquipmentSheet} className="btn primary">
+          <SlidersHorizontal size={16} />
+          Filtres{selectedEquipment.length > 0 && ` (${selectedEquipment.length})`}
         </button>
       </div>
 
@@ -65,10 +53,10 @@ export const ExerciseListView: React.FC<ExerciseListViewProps> = ({
       {(selectedCategory || selectedEquipment.length > 0 || searchQuery) && (
         <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2 mb-3">
           {selectedCategory && activeCategoryObj && (
-            <span className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-mono text-[10px] font-bold bg-black text-white border-2 border-black nb-shadow-sm">
+            <span className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-mono text-xs font-bold bg-black text-white border-2 border-black nb-shadow-sm">
               {activeCategoryObj.name_fr}
-              <button onClick={() => onSelectCategory(null)} className="hover:opacity-70">
-                <X className="w-3 h-3" />
+              <button aria-label="Retirer la zone" onClick={() => onSelectCategory(null)} className="hover:opacity-70">
+                <X className="size-4" />
               </button>
             </span>
           )}
@@ -76,18 +64,18 @@ export const ExerciseListView: React.FC<ExerciseListViewProps> = ({
           {selectedEquipment.map((eq) => (
             <span
               key={eq}
-              className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-mono text-[10px] font-bold bg-zinc-100 text-black border-2 border-black nb-shadow-sm"
+              className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-mono text-xs font-bold bg-zinc-100 text-black border-2 border-black nb-shadow-sm"
             >
               {EQUIPMENT_FRENCH_MAP[eq] ?? eq}
-              <button onClick={() => onToggleEquipment(eq)} className="hover:opacity-70">
-                <X className="w-3 h-3" />
+              <button aria-label={`Retirer ${EQUIPMENT_FRENCH_MAP[eq] ?? eq}`} onClick={() => onToggleEquipment(eq)} className="hover:opacity-70">
+                <X className="size-4" />
               </button>
             </span>
           ))}
 
           <button
             onClick={onClearFilters}
-            className="shrink-0 font-mono text-[10px] font-bold text-black underline ml-1 hover:opacity-60"
+            className="shrink-0 font-mono text-xs font-bold text-black underline ml-1 hover:opacity-60"
           >
             Effacer tout
           </button>
@@ -98,7 +86,7 @@ export const ExerciseListView: React.FC<ExerciseListViewProps> = ({
       <div className="mb-3">
         {isLoading ? (
           <span className="flex items-center gap-1.5 font-mono text-[11px] font-medium text-zinc-500 uppercase">
-            <Loader2 className="w-3 h-3 animate-spin" /> Chargement…
+            <Loader2 className="size-4 animate-spin" /> Chargement…
           </span>
         ) : (
           <span className="font-mono text-[11px] font-bold text-zinc-500 uppercase tracking-wider">
@@ -109,24 +97,24 @@ export const ExerciseListView: React.FC<ExerciseListViewProps> = ({
 
       {/* Cards Grid */}
       {isLoading ? (
-        <div className="grid grid-cols-2 gap-3">
+        <div className="card-grid">
           {Array.from({ length: 6 }).map((_, i) => (
             <div key={i} className="rounded-2xl bg-zinc-100 border-2 border-zinc-200 animate-pulse aspect-[4/5]" />
           ))}
         </div>
       ) : exercises.length === 0 ? (
-        <div className="p-8 text-center border-2 border-black border-dashed rounded-2xl bg-zinc-50 my-4">
+        <div className="empty-state">
           <p className="font-display text-xl text-black mb-1">Aucun résultat</p>
-          <p className="font-body text-xs text-zinc-500 mb-4">Essayez de réinitialiser vos filtres.</p>
+          <p className="text-sm text-zinc-600 mb-4">Essayez de réinitialiser vos filtres.</p>
           <button
             onClick={onClearFilters}
-            className="px-4 py-2 rounded-xl border-2 border-black bg-black text-white font-body font-bold text-xs nb-shadow-sm nb-press hover:bg-zinc-800 transition-colors"
+            className="btn primary"
           >
             Réinitialiser
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-3">
+        <div className="card-grid">
           {exercises.map((ex) => (
             <ExerciseCard
               key={ex.id}

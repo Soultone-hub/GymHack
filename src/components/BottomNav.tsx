@@ -1,6 +1,6 @@
 import React from 'react';
 import { ViewMode } from '../types';
-import { LayoutGrid, Dumbbell, FolderKanban, Heart, Play, LogOut } from 'lucide-react';
+import { LayoutGrid, Dumbbell, FolderKanban, Heart, Play } from 'lucide-react';
 
 interface BottomNavProps {
   currentView: ViewMode;
@@ -9,7 +9,6 @@ interface BottomNavProps {
   workoutsCount: number;
   hasActiveSession?: boolean;
   onLaunchActiveSession?: () => void;
-  onSignOut?: () => void;
 }
 
 export const BottomNav: React.FC<BottomNavProps> = ({
@@ -19,7 +18,6 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   workoutsCount,
   hasActiveSession = false,
   onLaunchActiveSession,
-  onSignOut,
 }) => {
   const tabs = [
     { id: 'home' as ViewMode, icon: LayoutGrid, label: 'Zones' },
@@ -29,72 +27,34 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   ];
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-40 bg-white border-t-[3px] border-black px-3 py-2 pb-safe">
-
-      {/* Active Session Pill */}
-      {hasActiveSession && currentView !== 'active-workout' && onLaunchActiveSession && (
-        <button
-          onClick={onLaunchActiveSession}
-          className="w-full mb-2 bg-black text-white py-2.5 px-4 rounded-xl border-2 border-black nb-shadow-sm nb-press flex items-center justify-between font-body font-bold text-xs tracking-wide"
-        >
-          <div className="flex items-center gap-2">
-            <Play className="w-4 h-4 fill-white" />
-            <span>Séance en cours</span>
-          </div>
-          <span className="font-mono text-[10px] bg-white/20 px-2 py-0.5 rounded-md">
-            Reprendre →
-          </span>
+    <nav aria-label="Navigation principale" className="fixed bottom-[calc(.75rem+env(safe-area-inset-bottom))] inset-x-3 z-40 max-w-xl mx-auto">
+      {hasActiveSession && onLaunchActiveSession && (
+        <button onClick={onLaunchActiveSession} className="btn bg-black text-white hover:bg-zinc-800 w-full mb-2">
+          <Play size={16} className="fill-accent text-accent" />
+          Séance en cours
+          <span className="ml-auto text-accent">Reprendre →</span>
         </button>
       )}
-
-      <div className="flex items-center max-w-md mx-auto gap-1">
-        {/* Nav Tabs */}
-        <div className="flex items-center justify-around flex-1">
-          {tabs.map(({ id, icon: Icon, label, count }) => {
-            const isActive = currentView === id;
-            return (
-              <button
-                key={id}
-                onClick={() => onNavigate(id)}
-                className={`relative flex flex-col items-center py-1.5 px-3 rounded-xl transition-all nb-press ${
-                  isActive
-                    ? 'bg-black text-white border-2 border-black nb-shadow-sm'
-                    : 'text-zinc-500 hover:text-black border-2 border-transparent'
-                }`}
-              >
-                <Icon className={`w-5 h-5 ${isActive && id === 'favorites' ? 'fill-white' : ''}`} />
-                <span className="font-body text-[9px] font-bold uppercase tracking-wider mt-1">
-                  {label}
-                </span>
-                {count !== undefined && count > 0 && (
-                  <span className="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-black text-white font-mono text-[9px] flex items-center justify-center font-bold border border-white">
-                    {count}
+      <div className="panel grid grid-cols-4 gap-1 p-1.5">
+        {tabs.map(({ id, icon: Icon, label, count }) => {
+          const active = currentView === id || (id === 'list' && currentView === 'detail');
+          return (
+            <button key={id} onClick={() => onNavigate(id)} aria-current={active ? 'page' : undefined}
+              className={`flex flex-col items-center justify-center gap-1 min-h-14 rounded-[10px] text-[11px] sm:text-xs font-bold transition-colors ${active
+                ? 'bg-black text-white' : 'text-zinc-600 hover:bg-zinc-100'}`}>
+              <span className="relative">
+                <Icon size={20} strokeWidth={2.3} className={active ? 'text-accent' : ''} />
+                {!!count && (
+                  <span className="absolute -top-1 left-4 rounded-full border bg-accent px-1 min-w-4 text-[10px] text-black">
+                    {count > 99 ? '99+' : count}
                   </span>
                 )}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Separator */}
-        {onSignOut && (
-          <div className="w-[2px] h-8 bg-black rounded-full mx-1 shrink-0" />
-        )}
-
-        {/* Logout — séparé visuellement */}
-        {onSignOut && (
-          <button
-            onClick={onSignOut}
-            className="flex flex-col items-center py-1.5 px-2.5 rounded-xl text-zinc-400 hover:text-black border-2 border-transparent hover:border-black hover:nb-shadow-sm transition-all nb-press shrink-0"
-            title="Se déconnecter"
-          >
-            <LogOut className="w-5 h-5" />
-            <span className="font-body text-[9px] font-bold uppercase tracking-wider mt-1">
-              Exit
-            </span>
-          </button>
-        )}
+              </span>
+              <span>{label}</span>
+            </button>
+          );
+        })}
       </div>
-    </div>
+    </nav>
   );
 };

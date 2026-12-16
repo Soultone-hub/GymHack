@@ -17,13 +17,13 @@ L'application utilise **Supabase** comme Backend-as-a-Service (Base de données 
   - **Réinitialisation de mot de passe** ("Mot de passe oublié ?").
 -  **Protection des données (RLS)** : Les favoris et dossiers de séances sont strictement privés et isolés par utilisateur grâce aux politiques *Row Level Security*.
 -  **Favoris & Séances** : Marquage d'exercices en favoris et création de routines personnalisées avec réordonnancement.
--  **Design Premium** : Interface réactive sombre/claire avec animations fluides (Framer Motion) et icônes **Lucide React**.
+-  **Interface illustrée** — Les dessins anatomiques mettent en évidence la zone choisie. L’haltère 3D réagit au doigt et à la souris. Une illustration le remplace si WebGL est indisponible.
 
 ---
 
 ##  Stack Technique
 
-- **Frontend** : React 19, Vite, TypeScript, TailwindCSS v4, Framer Motion, Lucide React Icons.
+- **Frontend** : React 19, Vite, TypeScript, TailwindCSS v4, Three.js, Lucide React Icons.
 - **Backend / BDD** : Supabase (PostgreSQL, Supabase Auth, Supabase Storage, RLS).
 - **Emailing** : Brevo (SMTP personnalisée).
 - **Dataset** : Gym Visual (1 324 fiches d'exercices enrichies).
@@ -91,6 +91,12 @@ npm run dev
 ```
 
 L'application sera accessible sur `http://localhost:3000`.
+
+Sans `VITE_SUPABASE_URL` ou `VITE_SUPABASE_ANON_KEY`, la page de connexion s’ouvre en lecture seule. Renseignez ces deux variables avant de compiler la version destinée au déploiement.
+
+### Installation et mode hors ligne
+
+La version compilée inclut un manifeste et les icônes pour l’écran d’accueil. Le service worker s’enregistre en production sur HTTPS ou localhost. Il met en cache uniquement la page de secours. L’accès au catalogue, aux favoris et aux séances nécessite une connexion.
 
 ---
 

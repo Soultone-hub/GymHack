@@ -1,87 +1,151 @@
 @import "tailwindcss";
+@import "@fontsource-variable/space-grotesk";
+@import "@fontsource/dm-mono/latin-500.css";
+@import "@fontsource/londrina-solid/latin-900.css";
 
-/* ══════════════════════════════════════════════
-   GymHack — Neo-Brutalist Sketchnote v2.0
-   Tailwind v4 proper syntax: @theme + @utility
-   ══════════════════════════════════════════════ */
-
-:root {
-  color-scheme: light only;
-  supported-color-schemes: light;
-}
-
-/* ── Custom Font Families (Tailwind v4 theme tokens) ─ */
 @theme {
-  --font-sketch:  'Londrina Sketch', cursive;
-  --font-display: 'Frijole', cursive;
-  --font-body:    'Space Grotesk', sans-serif;
-  --font-mono:    'DM Mono', monospace;
+  --font-display: 'Londrina Solid', Impact, sans-serif;
+  --font-body: 'Space Grotesk Variable', system-ui, sans-serif;
+  --font-mono: 'DM Mono', monospace;
+  --color-black: #141412;
+  --color-paper: #faf9f3;
+  --color-accent: #ffdb32;
 }
 
-/* ── Custom Utilities (Tailwind v4 @utility) ──────── */
-@utility nb-shadow {
-  box-shadow: 3px 3px 0px 0px #000000;
-}
-
-@utility nb-shadow-sm {
-  box-shadow: 2px 2px 0px 0px #000000;
-}
-
-@utility nb-shadow-lg {
-  box-shadow: 5px 5px 0px 0px #000000;
-}
-
-@utility nb-press {
-  transition: transform 0.08s ease, box-shadow 0.08s ease;
-  cursor: pointer;
-}
-
-@utility no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-
-@utility animate-fade-in {
-  animation: fade-in 0.2s ease forwards;
-}
-
-/* ── Base styles ─────────────────────────────────── */
 @layer base {
-  html, body {
-    color-scheme: light only !important;
-    forced-color-adjust: none !important;
-    background-color: #ffffff !important;
-    color: #000000 !important;
-    font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  :root {
+    color-scheme: light;
+    --nav-space: calc(6.5rem + env(safe-area-inset-bottom));
+    scroll-padding-block: 6rem var(--nav-space);
+  }
+  body {
+    background-color: var(--color-paper);
+    background-image: radial-gradient(#17171120 0.9px, transparent 1px);
+    background-size: 20px 20px;
+    color: var(--color-black);
+    font-family: var(--font-body);
     -webkit-tap-highlight-color: transparent;
   }
+  h1, h2, h3, h4, p { overflow-wrap: anywhere; }
+  button:enabled { cursor: pointer; }
+  button:disabled { cursor: default; }
+  ::selection { background: var(--color-accent); color: var(--color-black); }
 }
 
-/* ── Press interaction pseudo-class ─────────────── */
-.nb-press:active {
+@utility print-ink {
+  background-image: radial-gradient(#141412 1px, transparent 1.2px), radial-gradient(#141412 1px, transparent 1.2px);
+  background-size: 7px 7px;
+  background-position: 0 0, 3.5px 3.5px;
+}
+@utility nb-shadow { box-shadow: 3px 4px var(--color-black); }
+@utility nb-shadow-sm { box-shadow: 2px 2px var(--color-black); }
+@utility nb-shadow-lg { box-shadow: 6px 7px var(--color-black); }
+@utility nb-press {
+  transition: transform 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+  touch-action: manipulation;
+}
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+@utility animate-fade-in { animation: fade-in 180ms ease-out; }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+@layer components {
+  .page-width { @apply w-full mx-auto max-w-[1080px] px-4 sm:px-7; }
+  .page {
+    @apply pt-6 sm:pt-9 animate-fade-in;
+    padding-bottom: var(--nav-space);
+  }
+  .page-heading { @apply flex items-center justify-between gap-3 mb-5 md:mb-7; }
+  .page-title {
+    @apply font-display text-[2rem] sm:text-[2.65rem] leading-none;
+    font-weight: 900;
+    transform: skewX(-5deg);
+  }
+  .eyebrow { @apply text-zinc-600 font-mono text-[11px] uppercase tracking-wider; }
+  .card-grid { @apply grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5; }
+  .panel, .empty-state { @apply rounded-2xl border-2 border-black bg-white nb-shadow; }
+  .btn, .icon-btn {
+    @apply inline-flex shrink-0 justify-center items-center gap-2 rounded-xl border-2 border-black bg-white text-sm font-bold min-h-11 nb-shadow-sm nb-press hover:bg-zinc-100;
+  }
+  .btn { @apply px-4 py-2.5; }
+  .icon-btn { @apply size-11; }
+  .primary {
+    @apply bg-accent text-black hover:bg-[#ffe56c] nb-shadow;
+    &::after {
+      content: '';
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      @apply print-ink;
+      mask-image: linear-gradient(110deg, transparent 72%, black);
+      opacity: .2;
+    }
+    position: relative;
+  }
+  .field {
+    @apply w-full min-w-0 bg-white border-2 border-black rounded-xl px-3.5 py-3 text-base placeholder:text-zinc-500;
+  }
+  .empty-state { @apply flex flex-col items-center gap-2 py-10 px-5 text-center; }
+  .dialog-panel {
+    @apply fixed m-auto max-w-lg bg-white text-black rounded-2xl border-2 border-black nb-shadow-lg;
+    width: calc(100% - 2rem);
+    max-height: min(90dvh, calc(100dvh - env(safe-area-inset-bottom) - env(safe-area-inset-top) - 2rem));
+    &[open] { display: flex; flex-direction: column; }
+    &::backdrop { background: rgb(0 0 0 / 45%); backdrop-filter: blur(3px); }
+    @media (width < 40rem) {
+      margin-bottom: max(1rem, env(safe-area-inset-bottom));
+    }
+  }
+  .wordmark {
+    @apply relative inline-block font-display leading-none;
+    transform: skewX(-8deg) rotate(-3deg);
+    letter-spacing: -.015em;
+    text-shadow: .012em .018em white, .025em .036em var(--color-black);
+  }
+  .wordmark::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 66% -4% -3% 2%;
+    background: var(--color-accent);
+    clip-path: polygon(2% 18%,100% 0,97% 36%,100% 68%,7% 100%,9% 81%,0 89%);
+  }
+}
+.font-display, .wordmark { font-weight: 900; }
+.font-mono { font-weight: 500; }
+:focus-visible { outline: 3px solid #3357cb; outline-offset: 3px; }
+input:focus { outline: none; box-shadow: 0 0 0 3px var(--color-accent); }
+@media (hover: hover) {
+  .nb-press:not(:disabled):hover { transform: translateY(-2px); }
+}
+.nb-press:not(:disabled):active {
   transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0px 0px #000000 !important;
+  box-shadow: none;
 }
-
-/* ── Scrollbar hide ──────────────────────────────── */
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-
-/* ── Fade-in keyframe ────────────────────────────── */
-@keyframes fade-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  .nb-press:not(:disabled):is(:hover,:active) { transform: none; }
 }
-
-/* ── Marquee scroll keyframe ─────────────────────── */
-@keyframes marquee-slide {
-  0%   { transform: translateX(0%); }
-  100% { transform: translateX(-50%); }
+.has-session { --nav-space: calc(10rem + env(safe-area-inset-bottom)); }
+body:has([role="dialog"]) { overflow: hidden; }
+@media (orientation: landscape) {
+  .page-width { padding-inline: max(1.75rem, env(safe-area-inset-left), env(safe-area-inset-right)); }
+}
+@media (max-width: 47.99rem) and (max-height: 760px) {
+  .auth { padding-block: max(1rem, env(safe-area-inset-top)) max(1.5rem, env(safe-area-inset-bottom)); }
+  .auth-brand { flex-direction: row; justify-content: center; gap: 1.5rem; }
+  .auth-brand .wordmark { font-size: clamp(2.2rem, 11vw, 3.2rem); }
+  .auth-brand > div { width: min(32vw, 9rem); }
+  .auth-brand ul { display: none; }
+}
+@media (max-width: 47.99rem) and (max-height: 610px) {
+  .auth .field { padding-block: .625rem; }
+  .auth form > :not(:last-child) { margin-bottom: .6rem; }
+  .auth form > button { margin-top: 0; }
 }

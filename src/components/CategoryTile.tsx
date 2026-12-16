@@ -1,7 +1,6 @@
-import React from 'react';
 import { CategoryInfo } from '../types';
 import { AnatomicalIcon } from './AnatomicalIcon';
-import { ArrowRight } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 
 interface CategoryTileProps {
   category: CategoryInfo;
@@ -9,49 +8,24 @@ interface CategoryTileProps {
   onClick: () => void;
 }
 
-export const CategoryTile: React.FC<CategoryTileProps> = ({
-  category,
-  exerciseCount = 0,
-  onClick,
-}) => {
-  const isCardio = category.isCardio;
-
+export function CategoryTile({ category, exerciseCount = 0, onClick }: CategoryTileProps) {
   return (
-    <button
-      onClick={onClick}
-      className="relative w-full h-28 p-3.5 rounded-2xl flex flex-col justify-between text-left border-2 border-black bg-white nb-shadow nb-press hover:bg-zinc-50 transition-colors"
-    >
-      {/* Header: Icon + Arrow */}
-      <div className="flex items-center justify-between w-full">
-        <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-black border-2 border-black nb-shadow-sm shrink-0">
-          <AnatomicalIcon icon={category.icon} isCardio={isCardio} className="w-5 h-5 text-white" />
-        </div>
-        <ArrowRight className="w-4 h-4 text-black" />
-      </div>
-
-      {/* Title & Count */}
-      <div>
-        <div className="flex items-baseline justify-between gap-1">
-          <span className="font-body font-bold text-sm text-black leading-none">
-            {category.name_fr}
-          </span>
+    <button onClick={onClick}
+      className="panel nb-press group relative flex flex-col text-left p-3 sm:p-4 hover:bg-[#fff9d9]">
+      <span className="flex items-start justify-between w-full mb-2">
+        <span className="relative inline-grid place-items-center">
+          <span className="absolute inset-0 rounded-full print-ink opacity-40 -rotate-12" />
+          <AnatomicalIcon icon={category.icon} className="relative w-[4.5rem] sm:w-20 group-hover:-rotate-6 transition-transform" />
+        </span>
+        <span className="flex flex-col items-end gap-2">
+          <ArrowUpRight size={19} strokeWidth={2.5} />
           {exerciseCount > 0 && (
-            <span className="font-mono text-[10px] font-medium text-black bg-zinc-100 border border-black px-1.5 py-0.5 rounded-md">
-              {exerciseCount}
-            </span>
+            <span className="rounded-md bg-black text-white px-1.5 py-0.5 text-[11px] font-mono" aria-label={`${exerciseCount} exercices`}>{exerciseCount}</span>
           )}
-        </div>
-        <p className="font-body text-[10px] text-zinc-500 truncate mt-1">
-          {category.subtitle_fr}
-        </p>
-      </div>
-
-      {/* Cardio Badge */}
-      {isCardio && (
-        <div className="absolute top-2 right-8 px-1.5 py-0.5 rounded-md text-[9px] font-mono font-bold uppercase bg-black text-white border border-black">
-          Cardio
-        </div>
-      )}
+        </span>
+      </span>
+      <span className="font-bold leading-tight text-base sm:text-lg">{category.name_fr}</span>
+      <span className="text-xs text-zinc-600 mt-1 leading-snug [overflow-wrap:anywhere]">{category.subtitle_fr}</span>
     </button>
   );
-};
+}

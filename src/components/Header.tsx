@@ -1,39 +1,28 @@
-import React from 'react';
-import { Dumbbell, Search } from 'lucide-react';
+import { Dumbbell, LogOut, Search } from 'lucide-react';
 
 interface HeaderProps {
-  onSearchClick?: () => void;
+  onSearchClick: () => void;
+  onSignOut: () => void;
 }
 
-export const Header: React.FC<HeaderProps> = ({ onSearchClick }) => {
+export function Header({ onSearchClick, onSignOut }: HeaderProps) {
   return (
-    <header className="w-full bg-white border-b-[3px] border-black px-4 py-3 sticky top-0 z-40 nb-shadow">
-      <div className="max-w-lg mx-auto flex items-center justify-between">
-
-        {/* Brand Logo */}
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-black flex items-center justify-center border-2 border-black nb-shadow-sm shrink-0">
-            <Dumbbell className="w-5 h-5 text-white" />
+    <header className="sticky top-0 z-40 border-b-2 border-black bg-white pt-[env(safe-area-inset-top)]">
+      <div className="page-width flex items-center gap-3 py-3">
+        <div className="flex items-center gap-2.5 mr-auto">
+          <div className="size-10 grid place-items-center bg-accent rounded-xl border-2 nb-shadow-sm">
+            <Dumbbell size={23} strokeWidth={2.6} />
           </div>
-          <div>
-            <span className="font-sketch text-3xl text-black leading-none block">
-              GymHack
-            </span>
-          </div>
+          <span className="wordmark text-[32px]">GymHack</span>
         </div>
-
-        {/* Search icon only */}
-        {onSearchClick && (
-          <button
-            onClick={onSearchClick}
-            className="w-11 h-11 rounded-xl border-2 border-black bg-white text-black flex items-center justify-center nb-shadow-sm nb-press hover:bg-zinc-50 transition-colors"
-            title="Rechercher un exercice"
-            aria-label="Ouvrir la recherche"
-          >
-            <Search className="w-5 h-5" />
-          </button>
-        )}
+        <button onClick={onSearchClick} aria-label="Rechercher un exercice" className="btn max-sm:px-0 max-sm:size-11">
+          <Search size={19} /><span className="hidden sm:inline">Rechercher</span>
+        </button>
+        <button onClick={onSignOut} title="Se déconnecter" aria-label="Se déconnecter"
+          className="size-11 rounded-xl grid place-items-center text-zinc-600 hover:bg-zinc-100 hover:text-black">
+          <LogOut size={20} />
+        </button>
       </div>
     </header>
   );
-};
+}
